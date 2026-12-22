@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-charcoal: #1c1a17;
+  --color-charcoal-soft: #2a2621;
+  --color-ivory: #f7f3ec;
+  --color-ivory-deep: #ede6da;
+  --color-brass: #b8935a;
+  --color-brass-light: #d1b07a;
+  --color-brass-dark: #8f6e3a;
+  --color-walnut: #5a3e2b;
+  --color-walnut-light: #76553e;
+  --color-sage: #8a9a86;
+  --color-sage-light: #e5eae4;
+  --color-cream: #fbf9f5;
+  --color-muted: #6e655b;
+  --color-line: #dfd6c7;
+
+  --font-serif: var(--font-cormorant), var(--font-devanagari), Georgia, serif;
+  --font-sans: var(--font-manrope), var(--font-devanagari), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #f7f3ec;
+  color: #1c1a17;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #f7f3ec;
+  color: #1c1a17;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-serif);
+}
+
+/* Hindi language adjustment for slightly larger legible Devanagari glyphs */
+html[lang="hi"] body {
+  font-family: var(--font-devanagari), var(--font-sans);
+}
+html[lang="hi"] h1,
+html[lang="hi"] h2,
+html[lang="hi"] h3 {
+  font-family: var(--font-devanagari), var(--font-serif);
+  line-height: 1.25;
+}
+
+/* Thin brass hairline divider utility */
+.brass-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b8935a 20%, #b8935a 80%, transparent);
+}
+
+.brass-rule-left {
+  height: 1px;
+  background: linear-gradient(90deg, #b8935a, rgba(184, 147, 90, 0.25));
+}
+
+/* Subtle luxury card elevation */
+.luxury-card {
+  background: #fbf9f5;
+  border: 1px solid #dfd6c7;
+  box-shadow: 0 12px 40px -24px rgba(28, 26, 23, 0.22);
+}
+
+/* Focus accessibility ring */
+:focus-visible {
+  outline: 2px solid #b8935a;
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #ede6da;
+}
+::-webkit-scrollbar-thumb {
+  background: #b8935a;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8f6e3a;
+}
+
+/* Selection styling */
+::selection {
+  background: rgba(184, 147, 90, 0.28);
+  color: #1c1a17;
+}

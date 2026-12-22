@@ -1,0 +1,344 @@
+// Production PostgreSQL schema for Vercel (Neon / Supabase / Vercel Postgres)
+// To switch for production: replace prisma/schema.prisma with this file,
+// set DATABASE_URL to your PostgreSQL connection string, and run:
+//   npx prisma db push
+//   npx prisma db seed
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("OWNER")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model SiteSettings {
+  id                     String   @id @default("default")
+  brandName              String   @default("KD Interior")
+  tagline                String   @default("From Design to Complete Furnishing, Under One Roof")
+  phone                  String   @default("+91 94150 74686")
+  phoneRaw               String   @default("+919415074686")
+  whatsappNumber         String   @default("919415074686")
+  whatsappMessage        String   @default("Hello KD Interior, I would like to discuss an interior design project.")
+  email                  String   @default("kdinterior789@gmail.com")
+  city                   String   @default("[FILL IN]")
+  serviceArea            String   @default("[FILL IN]")
+  address                String   @default("[FILL IN]")
+  mapEmbedUrl            String   @default("")
+  workingHours           String   @default("[FILL IN — e.g. Mon–Sat, 10:00 AM – 7:00 PM]")
+  instagramUrl           String   @default("")
+  facebookUrl            String   @default("")
+  youtubeUrl             String   @default("")
+  showPublicPrices       Boolean  @default(false)
+  designFeePct           Float    @default(10)
+  labourPct              Float    @default(12)
+  gstEnabled             Boolean  @default(true)
+  gstPct                 Float    @default(18)
+  rangePct               Float    @default(10)
+  paymentMilestonesJson  String   @default("[]")
+  publicStatsJson        String   @default("[]")
+  aboutStory             String   @default("")
+  teamMembersJson        String   @default("[]")
+  updatedAt              DateTime @updatedAt
+}
+
+model Service {
+  id               String     @id @default(cuid())
+  slug             String     @unique
+  title            String
+  titleHi          String
+  category         String
+  shortDescription String
+  shortDescHi      String
+  description      String
+  descriptionHi    String
+  heroImage        String
+  galleryJson      String     @default("[]")
+  stylesJson       String     @default("[]")
+  materialsJson    String     @default("[]")
+  processJson      String     @default("[]")
+  timeline         String
+  timelineHi       String
+  estimatorRoomKey String?
+  isFeatured       Boolean    @default(false)
+  isActive         Boolean    @default(true)
+  sortOrder        Int        @default(0)
+  seoTitle         String?
+  seoDescription   String?
+  rateItems        RateItem[]
+  faqs             FAQ[]
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+}
+
+model RateItem {
+  id           String   @id @default(cuid())
+  serviceId    String?
+  service      Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  roomKey      String
+  roomLabel    String
+  code         String   @unique
+  name         String
+  nameHi       String   @default("")
+  description  String   @default("")
+  unit         String
+  defaultQty   Float    @default(1)
+  minQty       Float    @default(1)
+  maxQty       Float    @default(500)
+  basicRate    Float
+  premiumRate  Float
+  luxuryRate   Float
+  isOptional   Boolean  @default(false)
+  savingsTip   String   @default("")
+  isSample     Boolean  @default(true)
+  isActive     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  updatedAt    DateTime @updatedAt
+}
+
+model Enquiry {
+  id                  String                 @id @default(cuid())
+  requestId           String                 @unique
+  source              String                 @default("ESTIMATOR")
+  status              String                 @default("NEW")
+  name                String
+  phone               String
+  email               String                 @default("")
+  city                String                 @default("")
+  propertyType        String                 @default("")
+  carpetArea          Float?
+  bhk                 String                 @default("")
+  tier                String                 @default("PREMIUM")
+  style               String                 @default("CONTEMPORARY")
+  budget              Float?
+  expectedStartDate   String                 @default("")
+  requirements        String                 @default("")
+  attachedDesignIds   String                 @default("[]")
+  moodBoardJson       String                 @default("[]")
+  consentAccepted     Boolean                @default(false)
+  consentAcceptedAt   DateTime?
+  adminNotes          String                 @default("")
+  followUpDate        DateTime?
+  estimatedPipeline   Float?
+  progressToken       String                 @unique @default(cuid())
+  rooms               EnquiryRoom[]
+  uploadedFiles       UploadedFile[]
+  snapshot            EstimateSnapshot?
+  siteVisits          SiteVisit[]
+  progressStages      ProjectProgressStage[]
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+}
+
+model EnquiryRoom {
+  id        String        @id @default(cuid())
+  enquiryId String
+  enquiry   Enquiry       @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  roomKey   String
+  roomLabel String
+  items     EnquiryItem[]
+}
+
+model EnquiryItem {
+  id         String      @id @default(cuid())
+  roomId     String
+  room       EnquiryRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  rateCode   String
+  itemName   String
+  unit       String
+  quantity   Float
+  unitRate   Float?
+  lineTotal  Float?
+  notes      String      @default("")
+}
+
+model UploadedFile {
+  id           String   @id @default(cuid())
+  enquiryId    String?
+  enquiry      Enquiry? @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  storageKey   String   @unique
+  provider     String   @default("LOCAL_PRIVATE")
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  category     String   @default("REFERENCE")
+  isPrivate    Boolean  @default(true)
+  uploadedAt   DateTime @default(now())
+}
+
+model EstimateSnapshot {
+  id                 String   @id @default(cuid())
+  enquiryId          String   @unique
+  enquiry            Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  currency           String   @default("INR")
+  tierSelected       String
+  pricesWerePublic   Boolean  @default(false)
+  breakdownJson      String
+  tierComparisonJson String
+  subtotal           Float
+  designFeePct       Float
+  designFee          Float
+  labourPct          Float
+  labourFee          Float
+  gstEnabled         Boolean
+  gstPct             Float
+  gstAmount          Float
+  total              Float
+  rangePct           Float
+  rangeLow           Float
+  rangeHigh          Float
+  timelineLabel      String
+  finalQuotationJson String?
+  isFinalized        Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model SiteVisit {
+  id         String   @id @default(cuid())
+  enquiryId  String?
+  enquiry    Enquiry? @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  name       String
+  phone      String
+  email      String   @default("")
+  visitDate  DateTime
+  timeSlot   String
+  address    String
+  city       String   @default("")
+  notes      String   @default("")
+  status     String   @default("REQUESTED")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Project {
+  id              String         @id @default(cuid())
+  slug            String         @unique
+  title           String
+  titleHi         String         @default("")
+  summary         String
+  description     String
+  location        String         @default("[Sample Concept]")
+  propertyType    String
+  scope           String
+  areaSqft        Int?
+  duration        String
+  style           String
+  heroImage       String
+  beforeImage     String         @default("")
+  afterImage      String         @default("")
+  galleryJson     String         @default("[]")
+  isSample        Boolean        @default(true)
+  isFeatured      Boolean        @default(false)
+  isPublished     Boolean        @default(true)
+  galleryImages   GalleryImage[]
+  sortOrder       Int            @default(0)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+model GalleryImage {
+  id          String   @id @default(cuid())
+  projectId   String?
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  title       String
+  titleHi     String   @default("")
+  room        String
+  style       String
+  budgetTier  String
+  imageUrl    String
+  altText     String
+  caption     String   @default("")
+  isSample    Boolean  @default(true)
+  isFeatured  Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Testimonial {
+  id             String   @id @default(cuid())
+  clientName     String
+  location       String   @default("")
+  projectScope   String   @default("")
+  quote          String
+  rating         Int      @default(5)
+  isVerifiedReal Boolean  @default(false)
+  isPublished    Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model BlogPost {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  title          String
+  titleHi        String    @default("")
+  excerpt        String
+  content        String
+  category       String
+  coverImage     String
+  readTime       String    @default("4 min read")
+  isPublished    Boolean   @default(true)
+  publishedAt    DateTime? @default(now())
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model FAQ {
+  id         String   @id @default(cuid())
+  serviceId  String?
+  service    Service? @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  category   String   @default("General")
+  question   String
+  questionHi String   @default("")
+  answer     String
+  answerHi   String   @default("")
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
+}
+
+model ProjectProgressStage {
+  id        String                 @id @default(cuid())
+  enquiryId String
+  enquiry   Enquiry                @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  stageName String
+  status    String                 @default("PENDING")
+  notes     String                 @default("")
+  sortOrder Int                    @default(0)
+  photos    ProjectProgressPhoto[]
+  updatedAt DateTime               @updatedAt
+}
+
+model ProjectProgressPhoto {
+  id         String               @id @default(cuid())
+  stageId    String
+  stage      ProjectProgressStage @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  storageKey String               @unique
+  caption    String               @default("")
+  uploadedAt DateTime             @default(now())
+}
+
+model Referral {
+  id             String   @id @default(cuid())
+  referrerName   String
+  referrerPhone  String
+  friendName     String
+  friendPhone    String
+  friendCity     String   @default("")
+  projectType    String   @default("")
+  notes          String   @default("")
+  status         String   @default("NEW")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}

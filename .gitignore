@@ -1,0 +1,28 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
+# Local SQLite database
+/prisma/*.db
+/prisma/*.db-journal
+
+# Private customer uploads (NEVER commit)
+/private_uploads/
+/public/uploads/
+
+# Debug / Testing
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+/coverage
